@@ -15,6 +15,6 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/stock', stockRoutes);
 
-app.listen(PORT, () => {
-  console.log(`AimingView API running on http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`AimingView API running on port ${PORT}`);
 });
