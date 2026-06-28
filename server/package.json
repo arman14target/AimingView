@@ -12,13 +12,13 @@
     "cors": "^2.8.5",
     "dotenv": "^16.5.0",
     "express": "^5.1.0",
-    "node-cache": "^5.1.2"
+    "node-cache": "^5.1.2",
+    "tsx": "^4.19.4"
   },
   "devDependencies": {
     "@types/cors": "^2.8.18",
     "@types/express": "^5.0.2",
     "@types/node": "^22.15.0",
-    "tsx": "^4.19.4",
     "typescript": "^5.8.3"
   }
 }
