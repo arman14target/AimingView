@@ -18,7 +18,7 @@ export function AppLayout() {
             </Link>
             <nav className="hidden gap-4 text-sm sm:flex">
               <Link to="/" className="text-slate-400 transition hover:text-emerald-400">
-                Top 200
+                Top 300
               </Link>
               <Link to="/daily-mode" className="text-slate-400 transition hover:text-emerald-400">
                 Daily Mode

@@ -1,5 +1,5 @@
 import NodeCache from 'node-cache';
-import { TOP_200_STOCKS } from '../data/top200.js';
+import { TOP_300_STOCKS } from '../data/top300.js';
 import { resolveIsin } from '../data/stockIsins.js';
 import { marketDataService } from '../services/marketDataService.js';
 import { calculateTradingScore, type ScoringResult } from '../scoring/scoringEngine.js';
@@ -38,7 +38,7 @@ export interface StockScoreResponse extends ScoringResult {
 }
 
 const cache = new NodeCache({ stdTTL: 600, checkperiod: 120 });
-const CACHE_KEY = 'top200-ranked';
+const CACHE_KEY = 'top300-ranked';
 
 async function processBatch<T, R>(
   items: T[],
@@ -124,17 +124,21 @@ async function scoreStockForRanking(stock: StockIdentity): Promise<TopStockRow |
   };
 }
 
-export async function getTop200Ranked(force = false): Promise<TopStockRow[]> {
+export async function getTop300Ranked(force = false): Promise<TopStockRow[]> {
   if (!force) {
     const cached = cache.get<TopStockRow[]>(CACHE_KEY);
     if (cached) return cached;
   }
 
-  const rows = await processBatch(TOP_200_STOCKS, scoreStockForRanking, 4);
+  const rows = await processBatch(TOP_300_STOCKS, scoreStockForRanking, 4);
   const ranked = rows
+    .filter((row) => row.trend !== 'bearish')
     .sort((a, b) => b.score - a.score)
     .map((row, index) => ({ ...row, rank: index + 1 }));
 
   cache.set(CACHE_KEY, ranked);
   return ranked;
 }
+
+/** @deprecated Use getTop300Ranked */
+export const getTop200Ranked = getTop300Ranked;

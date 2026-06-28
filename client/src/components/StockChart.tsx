@@ -12,6 +12,8 @@ interface StockChartProps {
   takeProfit1?: number | null;
   takeProfit2?: number | null;
   stopLoss?: number | null;
+  tradingViewUrl?: string | null;
+  tradingViewTicker?: string | null;
 }
 
 const INTERVALS: ChartInterval[] = ['1D', '1W', '1M'];
@@ -46,6 +48,8 @@ export function StockChart({
   takeProfit1,
   takeProfit2,
   stopLoss,
+  tradingViewUrl,
+  tradingViewTicker,
 }: StockChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -252,6 +256,21 @@ export function StockChart({
         >
           {fullscreen ? 'Dismiss' : 'Fullscreen'}
         </button>
+        {tradingViewUrl && (
+          <a
+            href={tradingViewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-md border border-sky-500/40 bg-sky-500/10 px-3 py-1 text-xs font-medium text-sky-300 transition hover:border-sky-400/60 hover:bg-sky-500/15 hover:text-sky-200"
+            title={
+              tradingViewTicker
+                ? `Open GETTEX:${tradingViewTicker} on TradingView`
+                : 'Open GETTEX chart on TradingView'
+            }
+          >
+            TradingView GETTEX
+          </a>
+        )}
       </div>
     </div>
   );

@@ -13,7 +13,7 @@ export interface DailyTradeSetup {
   signal: TradeSignalResult;
 }
 
-const CANDIDATE_COUNT = 200;
+const CANDIDATE_COUNT = 300;
 const MAX_DISPLAY = 10;
 const MIN_QUALITY_SCORE = 80;
 const BATCH_SIZE = 4;
@@ -54,7 +54,7 @@ async function fetchSetupsForStocks(stocks: TopStockRow[]): Promise<DailyTradeSe
   }
 
   return results
-    .filter((s) => s.signal.validTrade && s.signal.score >= MIN_QUALITY_SCORE)
+    .filter((s) => s.signal.signal === 'LONG' && s.signal.validTrade && s.signal.score >= MIN_QUALITY_SCORE)
     .sort((a, b) => b.signal.score - a.signal.score)
     .slice(0, MAX_DISPLAY);
 }

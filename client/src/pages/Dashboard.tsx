@@ -9,9 +9,9 @@ export function Dashboard() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-100">Top 200 Trade Opportunities</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-100">Top 300 Trade Opportunities</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Ranked by structure, levels, volume, volatility &amp; risk/reward score
+            Long setups only · 200 US + 100 Europe · ranked by structure, levels, volume &amp; risk/reward
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -62,7 +62,7 @@ export function Dashboard() {
 export function DashboardNavHint() {
   return (
     <Link to="/" className="text-sm text-slate-400 transition hover:text-emerald-400">
-      ← Top 200 Dashboard
+      ← Top 300 Dashboard
     </Link>
   );
 }

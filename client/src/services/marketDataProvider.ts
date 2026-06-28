@@ -19,8 +19,9 @@ export interface MarketDataProvider {
   search(query: string): Promise<SearchResult[]>;
   getQuote(stock: SelectedStock): Promise<StockQuote>;
   getCandles(stock: SelectedStock, interval: ChartInterval): Promise<Candle[]>;
-  getTop200(refresh?: boolean): Promise<import('../types').TopStockRow[]>;
+  getTop300(refresh?: boolean): Promise<import('../types').TopStockRow[]>;
   getScore(stock: SelectedStock): Promise<import('../types').StockScoreResult>;
+  getTradingViewGettexUrl(stock: SelectedStock): Promise<{ ticker: string; url: string }>;
 }
 
 export const marketDataProvider: MarketDataProvider = {
@@ -43,10 +44,18 @@ export const marketDataProvider: MarketDataProvider = {
     return data;
   },
 
-  async getTop200(refresh = false) {
-    const { data } = await api.get<import('../types').TopStockRow[]>('/top200', {
+  async getTop300(refresh = false) {
+    const { data } = await api.get<import('../types').TopStockRow[]>('/top300', {
       params: refresh ? { refresh: 'true' } : undefined,
     });
+    return data;
+  },
+
+  async getTradingViewGettexUrl(stock: SelectedStock) {
+    const { data } = await api.get<{ ticker: string; url: string }>(
+      `/tradingview/${encodeURIComponent(stock.symbol)}`,
+      { params: stockParams(stock) }
+    );
     return data;
   },
 

@@ -11,6 +11,7 @@ import { DirectionBadge } from '../components/DirectionBadge';
 import { StockSearch } from '../components/StockSearch';
 import { useTradeAnalysis } from '../hooks/useStockData';
 import { useStockScore } from '../hooks/useStockScore';
+import { useTradingViewGettexUrl } from '../hooks/useTradingViewGettexUrl';
 import { generateTradeExplanation } from '../services/tradeExplanation';
 import type { ChartInterval, SelectedStock } from '../types';
 
@@ -41,6 +42,7 @@ export function StockDetail() {
   const [interval, setInterval] = useState<ChartInterval>('1D');
   const { quote, candles, analysis, price } = useTradeAnalysis(stock, interval);
   const { data: scoreData, isLoading: scoreLoading } = useStockScore(stock, listScore);
+  const tradingView = useTradingViewGettexUrl(stock, quote.data);
 
   const explanation = useMemo(() => {
     if (!analysis || !scoreData || price <= 0) return null;
@@ -51,7 +53,7 @@ export function StockDetail() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Link to="/" className="text-sm text-slate-400 transition hover:text-emerald-400">
-          ← Top 200 Dashboard
+          ← Top 300 Dashboard
         </Link>
         <div className="w-full max-w-sm">
           <StockSearch
@@ -110,6 +112,8 @@ export function StockDetail() {
                 stopLoss={analysis?.stopLoss}
                 takeProfit1={analysis?.takeProfit1}
                 takeProfit2={analysis?.takeProfit2}
+                tradingViewUrl={tradingView.url}
+                tradingViewTicker={tradingView.ticker}
               />
             </div>
 

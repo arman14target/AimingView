@@ -13,7 +13,7 @@ export function DailyModePage() {
         to="/"
         className="inline-block text-sm text-slate-400 transition hover:text-emerald-400"
       >
-        ← Top 200 Dashboard
+        ← Top 300 Dashboard
       </Link>
 
       <MarketOverview
@@ -31,7 +31,7 @@ export function DailyModePage() {
               : "Today's Trade List"}
           </h2>
           <p className="mt-1 text-sm text-slate-500">
-            A+ setups only — filtered by trend, structure, volume &amp; risk/reward
+            Long setups only — A+ filtered by trend, structure, volume &amp; risk/reward
           </p>
         </div>
         <button

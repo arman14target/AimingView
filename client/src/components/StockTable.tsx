@@ -10,7 +10,7 @@ export function StockTable({ stocks, loading }: StockTableProps) {
   if (loading) {
     return (
       <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-12 text-center text-slate-500">
-        Analyzing top 200 stocks…
+        Analyzing top 300 long setups…
       </div>
     );
   }

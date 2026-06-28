@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { marketDataProvider } from '../services/marketDataProvider';
 import type { SelectedStock } from '../types';
 
-/** Same server-side score as Top 200 list (1M candles, unified engine). */
+/** Same server-side score as Top 300 list (1M candles, unified engine). */
 export function useStockScore(stock: SelectedStock | null, listScore?: number) {
   return useQuery({
     queryKey: ['score', stock?.symbol, stock?.isin, stock?.eurSymbol, stock?.name],

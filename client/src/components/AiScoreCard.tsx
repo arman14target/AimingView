@@ -46,7 +46,7 @@ export function AiScoreCard({ score, loading }: AiScoreCardProps) {
       </div>
 
       <p className="mt-4 text-[10px] uppercase tracking-wide text-slate-600">
-        Score basis: {score.scoringInterval} structure · same engine as Top 200
+        Score basis: {score.scoringInterval} structure · same engine as Top 300
       </p>
     </div>
   );

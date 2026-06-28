@@ -1,24 +1,44 @@
 import { Router } from 'express';
 import { marketDataService } from '../services/marketDataService.js';
-import { getTop200Ranked, scoreSingleStock } from '../services/top50Service.js';
+import { getTop300Ranked, scoreSingleStock } from '../services/top50Service.js';
+import { resolveGettexTradingViewUrl } from '../services/tradingViewService.js';
 import type { ChartInterval } from '../types.js';
 
 const router = Router();
 
-async function handleTop200(req: import('express').Request, res: import('express').Response) {
+async function handleTop300(req: import('express').Request, res: import('express').Response) {
   const refresh = req.query.refresh === 'true';
   try {
-    const rows = await getTop200Ranked(refresh);
+    const rows = await getTop300Ranked(refresh);
     res.json(rows);
   } catch (err) {
-    console.error('Top200 error:', err);
-    res.status(500).json({ error: 'Failed to load top 200 stocks' });
+    console.error('Top300 error:', err);
+    res.status(500).json({ error: 'Failed to load top 300 stocks' });
   }
 }
 
-router.get('/top200', handleTop200);
-router.get('/top100', handleTop200);
-router.get('/top50', handleTop200);
+router.get('/top300', handleTop300);
+router.get('/top200', handleTop300);
+router.get('/top100', handleTop300);
+router.get('/top50', handleTop300);
+
+router.get('/tradingview/:symbol', async (req, res) => {
+  const symbol = req.params.symbol;
+  const isin = req.query.isin ? String(req.query.isin) : undefined;
+  const name = req.query.name ? String(req.query.name) : undefined;
+
+  try {
+    const result = await resolveGettexTradingViewUrl(symbol, isin, name);
+    if (!result) {
+      res.status(404).json({ error: 'GETTEX TradingView symbol not found' });
+      return;
+    }
+    res.json(result);
+  } catch (err) {
+    console.error('TradingView GETTEX resolve error:', err);
+    res.status(500).json({ error: 'Failed to resolve TradingView GETTEX symbol' });
+  }
+});
 
 router.get('/score/:symbol', async (req, res) => {
   const symbol = req.params.symbol;
