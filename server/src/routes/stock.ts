@@ -1,0 +1,101 @@
+import { Router } from 'express';
+import { marketDataService } from '../services/marketDataService.js';
+import { getTop200Ranked, scoreSingleStock } from '../services/top50Service.js';
+import type { ChartInterval } from '../types.js';
+
+const router = Router();
+
+async function handleTop200(req: import('express').Request, res: import('express').Response) {
+  const refresh = req.query.refresh === 'true';
+  try {
+    const rows = await getTop200Ranked(refresh);
+    res.json(rows);
+  } catch (err) {
+    console.error('Top200 error:', err);
+    res.status(500).json({ error: 'Failed to load top 200 stocks' });
+  }
+}
+
+router.get('/top200', handleTop200);
+router.get('/top100', handleTop200);
+router.get('/top50', handleTop200);
+
+router.get('/score/:symbol', async (req, res) => {
+  const symbol = req.params.symbol;
+  const isin = req.query.isin ? String(req.query.isin) : undefined;
+  const eurSymbol = req.query.eurSymbol ? String(req.query.eurSymbol) : undefined;
+  const name = req.query.name ? String(req.query.name) : undefined;
+
+  try {
+    const result = await scoreSingleStock(
+      { symbol, name: name ?? symbol },
+      { isin, eurSymbol, name }
+    );
+    if (!result) {
+      res.status(404).json({ error: 'Score not available' });
+      return;
+    }
+    res.json(result);
+  } catch (err) {
+    console.error('Score error:', err);
+    res.status(500).json({ error: 'Score fetch failed' });
+  }
+});
+
+router.get('/search', async (req, res) => {
+  const q = String(req.query.q ?? '').trim();
+  if (!q) {
+    res.json([]);
+    return;
+  }
+
+  try {
+    const results = await marketDataService.search(q);
+    res.json(results);
+  } catch (err) {
+    console.error('Search error:', err);
+    res.status(500).json({ error: 'Search failed' });
+  }
+});
+
+router.get('/quote/:symbol', async (req, res) => {
+  const symbol = req.params.symbol;
+  const isin = req.query.isin ? String(req.query.isin) : undefined;
+  const eurSymbol = req.query.eurSymbol ? String(req.query.eurSymbol) : undefined;
+  const name = req.query.name ? String(req.query.name) : undefined;
+
+  try {
+    const quote = await marketDataService.getQuote(symbol, isin, eurSymbol, name);
+    if (!quote) {
+      res.status(404).json({ error: 'Quote not found' });
+      return;
+    }
+    res.json(quote);
+  } catch (err) {
+    console.error('Quote error:', err);
+    res.status(500).json({ error: 'Quote fetch failed' });
+  }
+});
+
+router.get('/candles/:symbol', async (req, res) => {
+  const symbol = req.params.symbol;
+  const interval = String(req.query.interval ?? '1D').toUpperCase() as ChartInterval;
+  const isin = req.query.isin ? String(req.query.isin) : undefined;
+  const eurSymbol = req.query.eurSymbol ? String(req.query.eurSymbol) : undefined;
+  const name = req.query.name ? String(req.query.name) : undefined;
+
+  if (!['1D', '1W', '1M'].includes(interval)) {
+    res.status(400).json({ error: 'Invalid interval. Use 1D, 1W, or 1M' });
+    return;
+  }
+
+  try {
+    const candles = await marketDataService.getCandles(symbol, interval, isin, eurSymbol, name);
+    res.json(candles);
+  } catch (err) {
+    console.error('Candles error:', err);
+    res.status(500).json({ error: 'Candles fetch failed' });
+  }
+});
+
+export default router;
