@@ -2,7 +2,7 @@ import axios from 'axios';
 import type { Candle, ChartInterval, SearchResult, SelectedStock, StockQuote } from '../types';
 
 const api = axios.create({
-  baseURL: '/api/stock',
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api/stock',
   timeout: 15000,
 });
 
