@@ -53,8 +53,11 @@ export interface TradingChecklist {
   allValid: boolean;
 }
 
+export type TradeSignalDirection = 'LONG' | 'SHORT' | 'NONE';
+
 export interface TradeSetup {
   direction: TradeDirection;
+  tradeSignal: TradeSignalDirection;
   trend: Trend;
   volumeLevel: VolumeLevel;
   levels: KeyLevels;
@@ -65,6 +68,7 @@ export interface TradeSetup {
   takeProfit2: number | null;
   riskRewardRatio: number | null;
   checklist: TradingChecklist;
+  score: number;
 }
 
 export interface SelectedStock {

@@ -32,6 +32,7 @@ export function StockRow({ stock }: StockRowProps) {
             listScore: stock.score,
             isin: stock.isin,
             eurSymbol: stock.eurSymbol,
+            from: 'top300',
           },
         })
       }

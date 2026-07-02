@@ -4,6 +4,7 @@ import { AppLayout } from './components/AppLayout';
 import { Dashboard } from './pages/Dashboard';
 import { StockDetail } from './pages/StockDetail';
 import { DailyModePage } from './daily-mode/DailyModePage';
+import { WeeklyRankingsPage } from './pages/WeeklyRankingsPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -21,6 +22,7 @@ export default function App() {
           <Route element={<AppLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="daily-mode" element={<DailyModePage />} />
+            <Route path="weekly-rankings" element={<WeeklyRankingsPage />} />
             <Route path="stock/:ticker" element={<StockDetail />} />
           </Route>
         </Routes>

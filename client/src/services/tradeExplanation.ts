@@ -26,16 +26,20 @@ function explainChecklistItem(
   setup: TradeSetup,
   price: number
 ): { pass: string; fail: string } {
-  const { trend, direction, volumeLevel, levels, riskRewardRatio, stopLoss } = setup;
+  const { trend, tradeSignal, volumeLevel, levels, riskRewardRatio, stopLoss } = setup;
+  const proposedDirection =
+    tradeSignal === 'LONG' ? 'long' : tradeSignal === 'SHORT' ? 'short' : 'no trade';
 
   switch (key) {
     case 'trendAligned':
       return {
-        pass: `Trend is ${getTrendLabel(trend).toLowerCase()} and aligns with the proposed ${direction.toUpperCase()} direction — structure supports the trade bias.`,
+        pass: `Trend is ${getTrendLabel(trend).toLowerCase()} and aligns with the proposed ${proposedDirection.toUpperCase()} direction — structure supports the trade bias.`,
         fail:
           trend === 'sideways'
-            ? `Trend is sideways/range-bound with no clear directional edge for a ${direction.toUpperCase()} setup.`
-            : `Proposed ${direction.toUpperCase()} direction conflicts with the ${getTrendLabel(trend).toLowerCase()} structure.`,
+            ? `Trend is sideways/range-bound with no clear directional edge for a ${proposedDirection.toUpperCase()} setup.`
+            : tradeSignal === 'SHORT'
+              ? 'Setup is bearish (short-only structure). Long-only mode — skip this trade.'
+              : `Proposed ${proposedDirection.toUpperCase()} direction conflicts with the ${getTrendLabel(trend).toLowerCase()} structure.`,
       };
     case 'atKeyLevel': {
       const nearSupport = levels.nearestSupport != null;
@@ -66,7 +70,10 @@ function explainChecklistItem(
       };
     case 'clearStopLoss':
       return {
-        pass: `Stop loss is defined at ${formatPlain(stopLoss!)} — invalidation level is structurally clear.`,
+        pass:
+          stopLoss != null
+            ? `Stop loss is defined at ${formatPlain(stopLoss)} — invalidation level is structurally clear.`
+            : 'Structural invalidation level is marked valid by checklist rules.',
         fail: 'No clear structural stop loss could be defined. Without invalidation, risk is undefined.',
       };
     case 'riskRewardValid':
@@ -102,7 +109,13 @@ export function generateTradeExplanation(
 
   for (const key of CHECKLIST_KEYS) {
     const { pass, fail } = explainChecklistItem(key, setup, price);
-    if (setup.checklist[key]) strengths.push(pass);
+    const passed = setup.checklist[key];
+    // Avoid promoting pass text when required level data is missing (e.g. stop loss).
+    if (passed && key === 'clearStopLoss' && setup.stopLoss == null) {
+      weaknesses.push(fail);
+      continue;
+    }
+    if (passed) strengths.push(pass);
     else weaknesses.push(fail);
   }
 
@@ -142,14 +155,14 @@ export function generateTradeExplanation(
     ),
   ];
 
-  const verdict = setup.checklist.allValid ? 'valid' : 'invalid';
+  const verdict = setup.entryValid ? 'valid' : 'invalid';
   const qualityText = getScoreQualityText(score.total);
 
   if (verdict === 'valid') {
     return {
       verdict,
       headline: 'Why this trade is valid',
-      summary: `All 5 checklist rules pass on the ${chartInterval} chart. AI score ${score.total}/100 (${qualityText}). ${scoreLabel === 'high' ? 'This is an A-grade structural setup.' : scoreLabel === 'neutral' ? 'Structure is acceptable but not top-tier — verify before sizing up.' : 'Checklist passes but overall score is low — proceed with extra caution.'}`,
+      summary: `All 5 checklist rules pass on the ${chartInterval} chart (same engine as Daily Mode). AI score ${score.total}/100 (${qualityText}). ${scoreLabel === 'high' ? 'This is an A-grade structural setup.' : scoreLabel === 'neutral' ? 'Structure is acceptable but not top-tier — verify before sizing up.' : 'Checklist passes but overall score is low — proceed with extra caution.'}`,
       strengths,
       weaknesses: scoreLabel === 'avoid' ? [`AI score is ${score.total}/100 (avoid zone) despite passing checklist — mixed signals.`] : [],
       scoreInsights,
@@ -161,7 +174,7 @@ export function generateTradeExplanation(
   return {
     verdict,
     headline: 'Why this trade is not valid',
-    summary: `${failedCount} of 5 checklist rule${failedCount === 1 ? '' : 's'} failed on the ${chartInterval} chart. AI score ${score.total}/100 (${qualityText}). ${scoreLabel === 'avoid' ? 'Avoid forcing entries — wait for structure to improve.' : 'No trade until all criteria align.'}`,
+    summary: `${failedCount} of 5 checklist rule${failedCount === 1 ? '' : 's'} failed on the ${chartInterval} chart (same engine as Daily Mode). AI score ${score.total}/100 (${qualityText}). ${setup.tradeSignal === 'SHORT' ? 'Bearish structure — long-only mode, skip.' : scoreLabel === 'avoid' ? 'Avoid forcing entries — wait for structure to improve.' : 'No trade until all criteria align.'}`,
     strengths,
     weaknesses,
     scoreInsights,

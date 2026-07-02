@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { marketDataService } from '../services/marketDataService.js';
 import { getTop300Ranked, scoreSingleStock } from '../services/top50Service.js';
 import { resolveGettexTradingViewUrl } from '../services/tradingViewService.js';
+import { analyzeWeeklyOpportunity } from '../services/tradingAnalysis/weeklyOpportunityService.js';
+import { getTop300WeeklyRanked } from '../services/weeklyRankingService.js';
 import type { ChartInterval } from '../types.js';
 
 const router = Router();
@@ -17,18 +19,49 @@ async function handleTop300(req: import('express').Request, res: import('express
   }
 }
 
+router.get('/top300-weekly', async (req, res) => {
+  const refresh = req.query.refresh === 'true';
+  try {
+    const rows = await getTop300WeeklyRanked(refresh);
+    res.json(rows);
+  } catch (err) {
+    console.error('Top300 weekly ranking error:', err);
+    res.status(500).json({ error: 'Failed to load weekly rankings' });
+  }
+});
+
 router.get('/top300', handleTop300);
 router.get('/top200', handleTop300);
 router.get('/top100', handleTop300);
 router.get('/top50', handleTop300);
 
+router.get('/weekly-opportunity/:symbol', async (req, res) => {
+  const symbol = req.params.symbol;
+  const isin = req.query.isin ? String(req.query.isin) : undefined;
+  const name = req.query.name ? String(req.query.name) : undefined;
+  const eurSymbol = req.query.eurSymbol ? String(req.query.eurSymbol) : undefined;
+
+  try {
+    const result = await analyzeWeeklyOpportunity(symbol, isin, eurSymbol, name);
+    if (!result) {
+      res.status(404).json({ error: 'Weekly opportunity analysis not available' });
+      return;
+    }
+    res.json(result);
+  } catch (err) {
+    console.error('Weekly opportunity error:', err);
+    res.status(500).json({ error: 'Failed to analyze weekly opportunity' });
+  }
+});
+
 router.get('/tradingview/:symbol', async (req, res) => {
   const symbol = req.params.symbol;
   const isin = req.query.isin ? String(req.query.isin) : undefined;
   const name = req.query.name ? String(req.query.name) : undefined;
+  const eurSymbol = req.query.eurSymbol ? String(req.query.eurSymbol) : undefined;
 
   try {
-    const result = await resolveGettexTradingViewUrl(symbol, isin, name);
+    const result = await resolveGettexTradingViewUrl(symbol, isin, name, eurSymbol);
     if (!result) {
       res.status(404).json({ error: 'GETTEX TradingView symbol not found' });
       return;

@@ -70,14 +70,22 @@ export async function getYahooCandles(symbol: string, interval: ChartInterval): 
   };
 
   const { range, interval: yInterval } = rangeMap[interval];
+  return fetchYahooChart(symbol, range, yInterval);
+}
 
+/** Long daily history for MA200 / weekly swing analysis (up to ~2 years). */
+export async function getYahooDailyHistory(symbol: string, range = '2y'): Promise<Candle[]> {
+  return fetchYahooChart(symbol, range, '1d');
+}
+
+async function fetchYahooChart(symbol: string, range: string, interval: string): Promise<Candle[]> {
   try {
     const { data } = await axios.get(
       `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}`,
       {
-        params: { range, interval: yInterval },
+        params: { range, interval },
         headers: { 'User-Agent': 'Mozilla/5.0' },
-        timeout: 10000,
+        timeout: 12000,
       }
     );
 

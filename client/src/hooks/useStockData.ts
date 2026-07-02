@@ -22,19 +22,31 @@ export function useStockCandles(stock: SelectedStock | null, interval: ChartInte
   });
 }
 
-export function useTradeAnalysis(stock: SelectedStock | null, interval: ChartInterval) {
-  const candlesQuery = useStockCandles(stock, interval);
+const ANALYSIS_INTERVAL: ChartInterval = '1M';
+
+export function useTradeAnalysis(stock: SelectedStock | null, chartInterval: ChartInterval) {
+  const candlesQuery = useStockCandles(stock, chartInterval);
+  const analysisCandlesQuery = useStockCandles(stock, ANALYSIS_INTERVAL);
   const quoteQuery = useStockQuote(stock);
 
-  const price = quoteQuery.data?.price ?? candlesQuery.data?.[candlesQuery.data.length - 1]?.close ?? 0;
-  const candles = candlesQuery.data ?? [];
+  const price =
+    quoteQuery.data?.price ??
+    analysisCandlesQuery.data?.[analysisCandlesQuery.data.length - 1]?.close ??
+    candlesQuery.data?.[candlesQuery.data.length - 1]?.close ??
+    0;
 
-  const analysis = candles.length > 0 && price > 0 ? analyzeTradeSetup(candles, price) : null;
+  const analysisCandles = analysisCandlesQuery.data ?? [];
+
+  const analysis =
+    analysisCandles.length > 0 && price > 0
+      ? analyzeTradeSetup(analysisCandles, price)
+      : null;
 
   return {
     quote: quoteQuery,
     candles: candlesQuery,
     analysis,
+    analysisInterval: ANALYSIS_INTERVAL,
     price,
   };
 }

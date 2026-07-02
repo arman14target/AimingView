@@ -30,12 +30,12 @@ export function TradingChecklist({ setup, currentPrice, candles }: TradingCheckl
         </h3>
         <span
           className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${
-            setup.checklist.allValid
+            setup.entryValid
               ? 'bg-emerald-500/20 text-emerald-400'
-              : 'bg-slate-800 text-slate-500'
+              : 'bg-red-500/20 text-red-400'
           }`}
         >
-          {setup.checklist.allValid ? 'Trade Quality: High' : 'Trade Quality: Low / Avoid'}
+          {setup.entryValid ? 'Trade Valid' : 'No Trade — Skip'}
         </span>
       </div>
 
@@ -44,7 +44,7 @@ export function TradingChecklist({ setup, currentPrice, candles }: TradingCheckl
           <Metric label="Trend" value={getTrendLabel(setup.trend)} />
           <div className="flex items-center justify-between text-sm">
             <span className="text-slate-500">Direction</span>
-            <DirectionBadge direction={setup.direction} size="sm" />
+            <DirectionBadge direction={setup.tradeSignal} size="sm" />
           </div>
           <Metric
             label="Volume"
@@ -98,7 +98,8 @@ export function TradingChecklist({ setup, currentPrice, candles }: TradingCheckl
       </ul>
 
       <p className="mt-4 text-xs text-slate-600">
-        Decision support only — not financial advice. Verify levels on your broker chart.
+        Checklist uses 1M candles (Daily Mode engine). Chart interval only changes the price chart.
+        Decision support only — not financial advice.
       </p>
     </div>
   );

@@ -32,6 +32,8 @@ export interface Candle {
 }
 
 export type ChartInterval = '1D' | '1W' | '1M';
+export type Trend = 'bullish' | 'bearish' | 'sideways';
+export type VolumeLevel = 'high' | 'normal' | 'low';
 
 export interface MarketDataProvider {
   name: string;

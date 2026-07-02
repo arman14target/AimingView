@@ -22,6 +22,7 @@ export function formatMoney(price: number, currency = DISPLAY_CURRENCY): string 
   return getFormatter(currency).format(price);
 }
 
-export function formatPlain(price: number): string {
+export function formatPlain(price: number | null | undefined): string {
+  if (price == null || !Number.isFinite(price)) return '—';
   return price.toFixed(2);
 }

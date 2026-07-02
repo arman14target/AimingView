@@ -20,6 +20,9 @@ export function AppLayout() {
               <Link to="/" className="text-slate-400 transition hover:text-emerald-400">
                 Top 300
               </Link>
+              <Link to="/weekly-rankings" className="text-slate-400 transition hover:text-emerald-400">
+                Weekly Rankings
+              </Link>
               <Link to="/daily-mode" className="text-slate-400 transition hover:text-emerald-400">
                 Daily Mode
               </Link>
@@ -29,7 +32,11 @@ export function AppLayout() {
             <StockSearch
               onSelect={(stock) =>
                 navigate(`/stock/${encodeURIComponent(stock.symbol)}`, {
-                  state: { name: stock.name },
+                  state: {
+                    name: stock.name,
+                    isin: stock.isin,
+                    eurSymbol: stock.eurSymbol,
+                  },
                 })
               }
             />

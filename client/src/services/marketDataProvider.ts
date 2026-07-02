@@ -1,5 +1,6 @@
 import axios from 'axios';
 import type { Candle, ChartInterval, SearchResult, SelectedStock, StockQuote } from '../types';
+import type { WeeklyOpportunityAnalysis, WeeklyRankedStockRow } from '../types/weeklyOpportunity';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api/stock',
@@ -22,6 +23,8 @@ export interface MarketDataProvider {
   getTop300(refresh?: boolean): Promise<import('../types').TopStockRow[]>;
   getScore(stock: SelectedStock): Promise<import('../types').StockScoreResult>;
   getTradingViewGettexUrl(stock: SelectedStock): Promise<{ ticker: string; url: string }>;
+  getWeeklyOpportunity(stock: SelectedStock): Promise<WeeklyOpportunityAnalysis>;
+  getTop300Weekly(refresh?: boolean): Promise<WeeklyRankedStockRow[]>;
 }
 
 export const marketDataProvider: MarketDataProvider = {
@@ -64,6 +67,21 @@ export const marketDataProvider: MarketDataProvider = {
       `/score/${encodeURIComponent(stock.symbol)}`,
       { params: stockParams(stock) }
     );
+    return data;
+  },
+
+  async getWeeklyOpportunity(stock: SelectedStock) {
+    const { data } = await api.get<WeeklyOpportunityAnalysis>(
+      `/weekly-opportunity/${encodeURIComponent(stock.symbol)}`,
+      { params: stockParams(stock) }
+    );
+    return data;
+  },
+
+  async getTop300Weekly(refresh = false) {
+    const { data } = await api.get<WeeklyRankedStockRow[]>('/top300-weekly', {
+      params: refresh ? { refresh: 'true' } : undefined,
+    });
     return data;
   },
 };
