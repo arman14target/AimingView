@@ -8,8 +8,12 @@ import { useState } from 'react';
 
 export function WeeklyRankingsPage() {
   const queryClient = useQueryClient();
-  const { data: stocks = [], isLoading, isError, isFetching, refetch } = useWeeklyTop300();
+  const { data, isLoading, isError, isFetching, refetch } = useWeeklyTop300();
   const [refreshing, setRefreshing] = useState(false);
+
+  const stocks = data?.rows ?? [];
+  const computing = data?.computing ?? isLoading;
+  const progress = data?.progress;
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -55,6 +59,17 @@ export function WeeklyRankingsPage() {
         </button>
       </div>
 
+      {computing && (
+        <div className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm text-sky-200">
+          {progress
+            ? `Scoring stocks… ${progress.done}/${progress.total}`
+            : 'Scoring weekly setups…'}
+          {stocks.length > 0 && (
+            <span className="ml-2 text-sky-300/80">({stocks.length} ranked so far)</span>
+          )}
+        </div>
+      )}
+
       {!isLoading && stocks.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-3">
           <StatCard label="Stocks scored" value={String(stocks.length)} />
@@ -84,7 +99,12 @@ export function WeeklyRankingsPage() {
         </div>
       )}
 
-      <WeeklyStockTable stocks={stocks} loading={isLoading || (refreshing && stocks.length === 0)} />
+      <WeeklyStockTable
+        stocks={stocks}
+        loading={isLoading && stocks.length === 0}
+        computing={computing}
+        progress={progress}
+      />
 
       <p className="text-xs text-slate-600">
         Scores use momentum, trend, volume, relative strength vs S&amp;P 500, risk/reward, and market

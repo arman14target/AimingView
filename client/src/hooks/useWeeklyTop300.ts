@@ -7,5 +7,6 @@ export function useWeeklyTop300() {
     queryFn: () => marketDataProvider.getTop300Weekly(),
     staleTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,
+    refetchInterval: (query) => (query.state.data?.computing ? 1500 : false),
   });
 }

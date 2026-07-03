@@ -165,3 +165,15 @@ export interface WeeklyRankedStockRow {
   relativeStrengthLabel: RelativeStrengthLabel;
   riskRewardStatus: RiskRewardStatus;
 }
+
+export interface WeeklyRankingProgress {
+  done: number;
+  total: number;
+  startedAt: string;
+}
+
+export interface WeeklyTop300Result {
+  rows: WeeklyRankedStockRow[];
+  computing: boolean;
+  progress?: WeeklyRankingProgress;
+}
