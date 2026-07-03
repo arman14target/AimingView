@@ -2,6 +2,7 @@ import 'dotenv/config';
 import cors from 'cors';
 import express from 'express';
 import stockRoutes from './routes/stock.js';
+import { warmWeeklyRankingCache } from './services/weeklyRankingService.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3001;
@@ -17,4 +18,5 @@ app.use('/api/stock', stockRoutes);
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`AimingView API running on port ${PORT}`);
+  warmWeeklyRankingCache();
 });

@@ -1,20 +1,33 @@
-import type { WeeklyRankedStockRow } from '../types/weeklyOpportunity';
+import type { WeeklyRankedStockRow, WeeklyRankingProgress } from '../types/weeklyOpportunity';
 import { WeeklyStockRow } from './WeeklyStockRow';
 
 interface WeeklyStockTableProps {
   stocks: WeeklyRankedStockRow[];
   loading?: boolean;
+  computing?: boolean;
+  progress?: WeeklyRankingProgress;
 }
 
-export function WeeklyStockTable({ stocks, loading }: WeeklyStockTableProps) {
+export function WeeklyStockTable({ stocks, loading, computing, progress }: WeeklyStockTableProps) {
   if (loading) {
     return (
       <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-12 text-center">
-        <p className="text-slate-300">Scoring top 300 for weekly swing setups…</p>
-        <p className="mt-2 text-sm text-slate-500">First load may take 1–2 minutes · cached after</p>
+        <p className="text-slate-300">Starting weekly ranking scan…</p>
+        <p className="mt-2 text-sm text-slate-500">Results stream in as stocks are scored</p>
         <div className="mx-auto mt-6 h-1.5 w-48 overflow-hidden rounded-full bg-slate-800">
           <div className="h-full w-1/3 animate-pulse rounded-full bg-emerald-500" />
         </div>
+      </div>
+    );
+  }
+
+  if (stocks.length === 0 && computing) {
+    return (
+      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-12 text-center">
+        <p className="text-slate-300">
+          Scoring top 300… {progress ? `${progress.done}/${progress.total}` : ''}
+        </p>
+        <p className="mt-2 text-sm text-slate-500">Usually 1–3 minutes on first load</p>
       </div>
     );
   }

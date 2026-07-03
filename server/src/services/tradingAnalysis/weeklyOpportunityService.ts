@@ -344,6 +344,99 @@ export async function scoreWeeklyOpportunityLight(
   }
 }
 
+/** Fast Yahoo-only path for batch Top 300 ranking — skips gettex/Frankfurt quote chain. */
+export async function scoreWeeklyOpportunityFast(
+  symbol: string,
+  stockName: string,
+  market: WeeklyMarketContext
+): Promise<WeeklyScoreSnapshot | null> {
+  try {
+    const [yahooQuote, stockCandles] = await Promise.all([
+      yahoo.getYahooQuote(symbol),
+      fetchDailyCandles(symbol),
+    ]);
+
+    if (stockCandles.length < 20) return null;
+
+    const lastCandle = stockCandles[stockCandles.length - 1];
+    const price = yahooQuote?.price ?? lastCandle.close;
+    if (!price) return null;
+
+    const ma20 = lastSma(stockCandles, 20);
+    const ma50 = lastSma(stockCandles, 50);
+    const ma200 = lastSma(stockCandles, 200);
+    const pct5d = pctChangeOverDays(stockCandles, 5);
+    const pct10d = pctChangeOverDays(stockCandles, 10);
+    const pct20d = pctChangeOverDays(stockCandles, 20);
+
+    const momentumResult = classifyMomentum(pct5d, pct10d, price, ma20);
+    const trendResult = classifyTrend(price, ma20, ma50, ma200);
+
+    const currentVol = lastCandle.volume;
+    const avg20dVol = averageVolume(stockCandles, 20);
+    const relVol = avg20dVol && avg20dVol > 0 ? currentVol / avg20dVol : null;
+    const volumeResult = classifyVolume(relVol);
+
+    const levels = calculateLevels(stockCandles, price);
+    const vsSpy20d =
+      pct20d != null && market.spy20d != null ? pct20d - market.spy20d : null;
+    const rsResult = classifyRelativeStrength(vsSpy20d);
+
+    const rr = computeRiskReward(price, levels.nearestSupport, levels.nearestResistance);
+    const rrResult = classifyRiskReward(rr.ratio);
+
+    const catalystScore = lightCatalystScore(
+      momentumResult.score,
+      trendResult.score,
+      rsResult.score
+    );
+
+    const breakdown = {
+      momentum: momentumResult.score,
+      trend: trendResult.score,
+      volume: volumeResult.score,
+      relativeStrength: rsResult.score,
+      riskReward: rrResult.score,
+      catalyst: catalystScore,
+      marketAlignment: market.marketAlignmentScore,
+    };
+
+    const weightedTotal =
+      breakdown.momentum * 0.2 +
+      breakdown.trend * 0.2 +
+      breakdown.volume * 0.15 +
+      breakdown.relativeStrength * 0.15 +
+      breakdown.riskReward * 0.15 +
+      breakdown.catalyst * 0.1 +
+      breakdown.marketAlignment * 0.05;
+
+    const weeklyScore = clampScore(weightedTotal);
+    const confidence = clampScore(
+      (stockCandles.length >= 200 ? 30 : stockCandles.length >= 100 ? 20 : 10) +
+        (ma200 != null ? 25 : 10) +
+        weeklyScore * 0.35
+    );
+
+    return {
+      symbol,
+      name: yahooQuote?.name ?? stockName,
+      price,
+      changePercent: yahooQuote?.changePercent ?? pct5d ?? 0,
+      volume: yahooQuote?.volume ?? currentVol,
+      currency: yahooQuote?.currency ?? 'USD',
+      weeklyScore,
+      verdict: masterVerdict(weeklyScore),
+      confidence,
+      momentumLabel: momentumResult.label,
+      trendLabel: trendResult.label,
+      relativeStrengthLabel: rsResult.label,
+      riskRewardStatus: rrResult.status,
+    };
+  } catch {
+    return null;
+  }
+}
+
 function generateSummary(analysis: Omit<WeeklyOpportunityAnalysis, 'summary'>): string {
   const parts: string[] = [];
 

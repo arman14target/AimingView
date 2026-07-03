@@ -1,6 +1,10 @@
 import axios from 'axios';
 import type { Candle, ChartInterval, SearchResult, SelectedStock, StockQuote } from '../types';
-import type { WeeklyOpportunityAnalysis, WeeklyRankedStockRow } from '../types/weeklyOpportunity';
+import type {
+  WeeklyOpportunityAnalysis,
+  WeeklyRankedStockRow,
+  WeeklyTop300Result,
+} from '../types/weeklyOpportunity';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api/stock',
@@ -24,7 +28,7 @@ export interface MarketDataProvider {
   getScore(stock: SelectedStock): Promise<import('../types').StockScoreResult>;
   getTradingViewGettexUrl(stock: SelectedStock): Promise<{ ticker: string; url: string }>;
   getWeeklyOpportunity(stock: SelectedStock): Promise<WeeklyOpportunityAnalysis>;
-  getTop300Weekly(refresh?: boolean): Promise<WeeklyRankedStockRow[]>;
+  getTop300Weekly(refresh?: boolean): Promise<WeeklyTop300Result>;
 }
 
 export const marketDataProvider: MarketDataProvider = {
@@ -79,9 +83,29 @@ export const marketDataProvider: MarketDataProvider = {
   },
 
   async getTop300Weekly(refresh = false) {
-    const { data } = await api.get<WeeklyRankedStockRow[]>('/top300-weekly', {
+    const response = await api.get<WeeklyRankedStockRow[] | {
+      status: 'computing';
+      progress: import('../types/weeklyOpportunity').WeeklyRankingProgress;
+      rows: WeeklyRankedStockRow[];
+    }>('/top300-weekly', {
       params: refresh ? { refresh: 'true' } : undefined,
+      timeout: 10000,
+      validateStatus: (status) => status === 200 || status === 202,
     });
-    return data;
+
+    if (response.status === 200 && Array.isArray(response.data)) {
+      return { rows: response.data, computing: false };
+    }
+
+    const body = response.data;
+    if (body && typeof body === 'object' && 'status' in body && body.status === 'computing') {
+      return {
+        rows: body.rows ?? [],
+        computing: true,
+        progress: body.progress,
+      };
+    }
+
+    throw new Error('Unexpected weekly ranking response');
   },
 };

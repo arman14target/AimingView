@@ -3,7 +3,7 @@ import { marketDataService } from '../services/marketDataService.js';
 import { getTop300Ranked, scoreSingleStock } from '../services/top50Service.js';
 import { resolveGettexTradingViewUrl } from '../services/tradingViewService.js';
 import { analyzeWeeklyOpportunity } from '../services/tradingAnalysis/weeklyOpportunityService.js';
-import { getTop300WeeklyRanked } from '../services/weeklyRankingService.js';
+import { getTop300WeeklyRanking, warmWeeklyRankingCache } from '../services/weeklyRankingService.js';
 import type { ChartInterval } from '../types.js';
 
 const router = Router();
@@ -22,8 +22,12 @@ async function handleTop300(req: import('express').Request, res: import('express
 router.get('/top300-weekly', async (req, res) => {
   const refresh = req.query.refresh === 'true';
   try {
-    const rows = await getTop300WeeklyRanked(refresh);
-    res.json(rows);
+    const result = getTop300WeeklyRanking(refresh);
+    if (Array.isArray(result)) {
+      res.json(result);
+      return;
+    }
+    res.status(202).json(result);
   } catch (err) {
     console.error('Top300 weekly ranking error:', err);
     res.status(500).json({ error: 'Failed to load weekly rankings' });
